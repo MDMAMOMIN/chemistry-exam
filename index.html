@@ -2229,15 +2229,7 @@
   body.hosted-student-lock .sync-bar,
   body.hosted-student-lock .preview-toolbar,
   body.hosted-student-lock .db-section,
-  body.hosted-student-lock .input-column,
-  body.hosted-student-lock #teacherInputPanel,
-  body.hosted-student-lock #teacherToolbarActions,
-  body.hosted-student-lock #databaseSection,
-  body.hosted-student-lock #dropboxSyncBar,
-  body.hosted-student-lock #syllabusVaultOverlay,
-  body.hosted-student-lock #examTakenOverlay,
-  body.hosted-student-lock #writtenViewerOverlay,
-  body.hosted-student-lock #resultPdfOverlay {
+  body.hosted-student-lock .input-column {
     display: none !important;
   }
   body.hosted-student-lock .workspace {
@@ -2320,24 +2312,6 @@
 </style>
 </head>
 <body>
-<script>
-(function(){
-  try {
-    var h = window.location.hash || "";
-    var s = window.location.search || "";
-    if (
-      h.indexOf("#s=") === 0 ||
-      h.indexOf("#s=") !== -1 ||
-      s.indexOf("exam=") !== -1 ||
-      s.indexOf("student=1") !== -1 ||
-      s.indexOf("portal=results") !== -1 ||
-      window.__PRELOADED_STUDENT_EXAM__
-    ) {
-      document.body.classList.add("hosted-student-lock");
-    }
-  } catch(e) {}
-})();
-</script>
 
 <div class="qp-toast-banner no-print" id="qpToastBanner">
   <span style="font-size:22px;">✅</span>
@@ -5091,7 +5065,7 @@
     const encoded = encodePayloadUnicodeSafe(minShareObj);
     const baseUrl = window.location.href.split("?")[0].split("#")[0];
     const safeCode = encodeURIComponent(currentPaperData.testId || "CHM-EXAM");
-    generatedShareUrl = `${baseUrl}?exam=${safeCode}#s=${encoded}`;
+    generatedShareUrl = `${baseUrl}?exam=${safeCode}&student=1#s=${encoded}`;
     return generatedShareUrl;
   }
 
@@ -5123,36 +5097,39 @@
     if (clonedBody) {
       clonedBody.classList.add("hosted-student-lock");
     }
-    [
-      ".app-header",
-      ".mode-bar",
-      "#dropboxSyncBar",
-      "#teacherInputPanel",
-      ".preview-toolbar",
-      "#databaseSection",
-      "#writtenViewerOverlay",
-      "#resultPdfOverlay",
-      "#syllabusVaultOverlay",
-      "#examTakenOverlay"
-    ].forEach((sel) => {
+    // Remove teacher-only DOM sections from exported student HTML so students can never see or inspect teacher controls
+    ["#teacherInputPanel", "#databaseSection", "#dropboxSyncBar", ".mode-bar", ".preview-toolbar", "#examTakenOverlay", "#syllabusVaultOverlay"].forEach(function(sel) {
       const el = cloned.querySelector(sel);
-      if (el) el.remove();
+      if (el && el.parentNode) el.parentNode.removeChild(el);
     });
-    const safeStudentPaper = JSON.parse(JSON.stringify(currentPaperData));
-    delete safeStudentPaper.teacherPin;
-    const embeddedPaperJson = JSON.stringify(safeStudentPaper).replace(/</g, "\\u003c");
+    const clonedStage = cloned.querySelector("#paperStage");
+    if (clonedStage) clonedStage.innerHTML = "";
+
+    const safePaperCopy = JSON.parse(JSON.stringify(currentPaperData));
+    delete safePaperCopy.teacherPin;
+    const embeddedPaperJson = JSON.stringify(safePaperCopy).replace(/</g, "\\u003c");
+
+    const headScript = cloned.ownerDocument.createElement("script");
+    headScript.textContent = `window.__PRELOADED_STUDENT_EXAM__ = ${embeddedPaperJson};`;
+    const clonedHead = cloned.querySelector("head");
+    if (clonedHead) clonedHead.insertBefore(headScript, clonedHead.firstChild);
+
     const bootScript = cloned.ownerDocument.createElement("script");
     bootScript.textContent = `
-      window.__PRELOADED_STUDENT_EXAM__ = ${embeddedPaperJson};
-      document.body.classList.add("hosted-student-lock");
-      window.addEventListener("DOMContentLoaded", function() {
-        document.body.classList.add("hosted-student-lock");
-        if (window.__PRELOADED_STUDENT_EXAM__ && typeof window.__launchPreloadedStudentExam__ === "function") {
-          window.__launchPreloadedStudentExam__(window.__PRELOADED_STUDENT_EXAM__);
+      (function() {
+        function bootLockedStudent() {
+          if (window.__PRELOADED_STUDENT_EXAM__ && typeof window.__launchPreloadedStudentExam__ === "function") {
+            window.__launchPreloadedStudentExam__(window.__PRELOADED_STUDENT_EXAM__);
+          }
         }
-      });
+        if (document.readyState === "loading") {
+          document.addEventListener("DOMContentLoaded", bootLockedStudent);
+        } else {
+          bootLockedStudent();
+        }
+      })();
     `;
-    clonedBody.appendChild(bootScript);
+    if (clonedBody) clonedBody.appendChild(bootScript);
     const htmlStr = "<!DOCTYPE html>\n" + cloned.outerHTML;
     const blob = new Blob([htmlStr], { type: "text/html;charset=utf-8" });
     const url = URL.createObjectURL(blob);
@@ -7652,29 +7629,9 @@
     });
   }
 
-  function enforcePureStudentDomLockdown() {
-    isHostedStudentLinkMode = true;
-    document.body.classList.add("hosted-student-lock");
-    [
-      ".app-header",
-      ".mode-bar",
-      "#dropboxSyncBar",
-      "#teacherInputPanel",
-      ".preview-toolbar",
-      "#databaseSection",
-      "#writtenViewerOverlay",
-      "#resultPdfOverlay",
-      "#syllabusVaultOverlay",
-      "#examTakenOverlay"
-    ].forEach((sel) => {
-      const el = document.querySelector(sel);
-      if (el) el.remove();
-    });
-  }
-
   window.__launchPreloadedStudentExam__ = function (preloadedPaper) {
     if (!preloadedPaper || !preloadedPaper.testId) return;
-    enforcePureStudentDomLockdown();
+    isHostedStudentLinkMode = true;
     currentPaperData = preloadedPaper;
     resetStudentSession(preloadedPaper.timeLimitMinutes || 10, preloadedPaper.batch || "AS-M27");
     setMode("student", true);
@@ -7683,14 +7640,21 @@
   (async function bootstrapApp() {
     populateUnitsForBatch(true);
 
+    if (window.__PRELOADED_STUDENT_EXAM__ && window.__PRELOADED_STUDENT_EXAM__.testId) {
+      isHostedStudentLinkMode = true;
+      currentPaperData = window.__PRELOADED_STUDENT_EXAM__;
+      resetStudentSession(currentPaperData.timeLimitMinutes || 10, currentPaperData.batch || "AS-M27");
+      setMode("student", true);
+      return;
+    }
+
     const hash = window.location.hash || "";
     const search = window.location.search || "";
-    const hashMatch = hash.match(/#s=([^&]+)/);
-    if (hashMatch && hashMatch[1]) {
-      enforcePureStudentDomLockdown();
+    if (hash.startsWith("#s=")) {
       try {
-        const decoded = decodePayloadUnicodeSafe(hashMatch[1]);
+        const decoded = decodePayloadUnicodeSafe(hash.slice(3));
         if (decoded && decoded.testId) {
+          isHostedStudentLinkMode = true;
           if (search.includes("portal=results")) {
             studentPortalActiveTab = "results";
           }
@@ -7761,20 +7725,8 @@
       }
     }
 
-    if (search.includes("exam=")) {
-      const mExam = search.match(/[?&]exam=([^&]+)/);
-      const reqExamCode = mExam ? decodeURIComponent(mExam[1]).trim() : "";
-      if (reqExamCode) {
-        const matchedTaken = examsTakenList.find((ex) => String(ex.testId).toLowerCase() === reqExamCode.toLowerCase());
-        if (matchedTaken) {
-          currentPaperData = JSON.parse(JSON.stringify(matchedTaken));
-          resetStudentSession(currentPaperData.timeLimitMinutes || 10, currentPaperData.batch || "AS-M27");
-        }
-      }
-      enforcePureStudentDomLockdown();
-      setMode("student", true);
-    } else if (search.includes("student=1") || search.includes("portal=results") || hash.includes("#s=")) {
-      enforcePureStudentDomLockdown();
+    if (search.includes("student=1")) {
+      isHostedStudentLinkMode = true;
       setMode("student", true);
     } else {
       isHostedStudentLinkMode = false;
@@ -7782,7 +7734,6 @@
     }
     renderDatabaseSheets();
 
-    if (isHostedStudentLinkMode) return;
     const savedHandles = await loadFolderHandlesFromIdb();
     if (savedHandles && savedHandles.length > 0) {
       syncedFolderHandles = savedHandles;
