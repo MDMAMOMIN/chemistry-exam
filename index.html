@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CHEMISTRY — Student Online Assessment Portal (Final Hosted)</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+  if (window.pdfjsLib) {
+    window.pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+  }
+</script>
+<style>
+  :root {
+    --navy-950: #061024;
+    --navy-900: #0c1f45;
+    --navy-800: #16346e;
+    --blue-600: #1d5ee8;
+    --blue-500: #2b74ff;
+    --cyan-500: #06b6d4;
+    --teal-600: #0d9488;
+    --emerald-600: #059669;
+    --emerald-500: #10b981;
+    --amber-500: #f59e0b;
+    --rose-600: #dc2626;
+    --violet-600: #7c3aed;
+    --gold-400: #fbbf24;
+
+    --bg-canvas: #ebf1f8;
+    --surface: #ffffff;
+    --ink-primary: #0f172a;
+    --ink-secondary: #334155;
+    --ink-muted: #64748b;
+    --border-soft: #d5e0ee;
+
+    --shadow-sm: 0 2px 8px rgba(12, 31, 69, 0.06);
+    --shadow-md: 0 10px 28px rgba(12, 31, 69, 0.10);
+    --shadow-lg: 0 20px 44px rgba(12, 31, 69, 0.16);
+    --radius-md: 12px;
+    --radius-lg: 18px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Plus Jakarta Sans", "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+    background:
+      radial-gradient(circle at 10% 0%, rgba(29, 94, 232, 0.10) 0%, transparent 45%),
+      radial-gradient(circle at 90% 8%, rgba(6, 182, 212, 0.10) 0%, transparent 42%),
+      var(--bg-canvas);
+    color: var(--ink-primary);
+    line-height: 1.55;
+    min-height: 100vh;
+  }
+  button {
+    font-family: inherit;
+    cursor: pointer;
+    border: none;
+    transition: transform 0.14s ease, box-shadow 0.16s ease, filter 0.16s ease, background 0.16s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  button:active { transform: translateY(1px) scale(0.99); }
+
+  .btn-vivid-primary {
+    width: 100%; padding: 13px 18px; border-radius: 11px; font-size: 14.5px; font-weight: 800;
+    color: #ffffff; background: linear-gradient(135deg, #1d4ed8 0%, #0284c7 55%, #0d9488 100%);
+    box-shadow: 0 6px 18px rgba(2, 132, 199, 0.34);
+  }
+  .btn-new-exam {
+    padding: 9px 16px; border-radius: 10px; font-size: 13px; font-weight: 900; color: #09152b;
+    background: linear-gradient(135deg, #fde047 0%, #f59e0b 100%);
+    box-shadow: 0 4px 14px rgba(245, 158, 11, 0.38); border: 1.5px solid #fef08a;
+  }
+  .btn-vivid-emerald {
+    padding: 8px 14px; border-radius: 9px; font-size: 12.5px; font-weight: 700; color: #ffffff;
+    background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+  }
+  .btn-vivid-blue {
+    padding: 8px 14px; border-radius: 9px; font-size: 12.5px; font-weight: 700; color: #ffffff;
+    background: linear-gradient(135deg, #2563eb 0%, #06b6d4 100%);
+  }
+  .btn-vivid-amber {
+    padding: 8px 14px; border-radius: 9px; font-size: 12.5px; font-weight: 700; color: #ffffff;
+    background: linear-gradient(135deg, #d97706 0%, #f59e0b 100%);
+  }
+  .btn-vivid-rose {
+    padding: 6px 11px; border-radius: 8px; font-size: 11.5px; font-weight: 800; color: #ffffff;
+    background: linear-gradient(135deg, #dc2626 0%, #f43f5e 100%);
+  }
+  .btn-vivid-light {
+    padding: 6px 11px; border-radius: 8px; font-size: 11.5px; font-weight: 700; color: var(--navy-900);
+    background: linear-gradient(180deg, #ffffff 0%, #eef4fb 100%); border: 1.5px solid #93c5fd;
+  }
+  .btn-share-wa {
+    padding: 5px 9px; border-radius: 7px; font-size: 11px; font-weight: 800; color: #ffffff;
+    background: linear-gradient(135deg, #15803d 0%, #16a34a 100%); text-decoration: none;
+    display: inline-flex; align-items: center; gap: 4px;
+  }
+
+  .qp-toast-banner {
+    position: fixed; top: 20px; left: 50%; transform: translateX(-50%) translateY(-140%); z-index: 20000;
+    background: linear-gradient(135deg, #065f46 0%, #059669 55%, #0284c7 100%); color: #ffffff;
+    padding: 15px 26px; border-radius: 16px; border: 2.5px solid #fde047;
+    box-shadow: 0 20px 50px rgba(6, 16, 36, 0.45); display: flex; align-items: center; gap: 14px;
+    font-size: 15px; font-weight: 900; transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1); max-width: 92vw;
+  }
+  .qp-toast-banner.show { transform: translateX(-50%) translateY(0); }
+
+  .paper-stage {
+    padding: 14px 16px; min-height: 100vh; width: 100%;
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+  }
+
+  .student-cover-card {
+    width: 100%; max-width: 960px; margin: 16px auto; background: #ffffff;
+    border-radius: 22px; overflow: hidden; box-shadow: 0 24px 54px rgba(12, 31, 69, 0.18);
+    border: 2px solid #bfdbfe;
+  }
+  .student-cover-hero {
+    background: linear-gradient(135deg, #061024 0%, #0f295c 45%, #1d4ed8 85%, #0284c7 100%);
+    color: #ffffff; padding: 30px 36px 26px;
+  }
+  .cover-top-row {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+    border-bottom: 1.5px solid rgba(255, 255, 255, 0.18); padding-bottom: 14px; margin-bottom: 18px;
+  }
+  .cover-brand-name {
+    font-size: 32px; font-weight: 900; letter-spacing: 2.5px;
+    background: linear-gradient(90deg, #ffffff 0%, #bae6fd 60%, #fde047 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; line-height: 1.05;
+  }
+  .cover-teacher-tag {
+    display: inline-block; margin-top: 6px; background: rgba(251, 191, 36, 0.18);
+    border: 1.5px solid #fbbf24; color: #fde047; padding: 4px 13px; border-radius: 999px;
+    font-size: 13px; font-weight: 900; letter-spacing: 0.8px;
+  }
+  .cover-exam-code-pill {
+    background: rgba(255, 255, 255, 0.14); border: 1.5px solid rgba(186, 230, 253, 0.45);
+    padding: 8px 16px; border-radius: 12px; text-align: right;
+  }
+  .cover-exam-code-pill span { display: block; font-size: 11px; text-transform: uppercase; color: #bae6fd; font-weight: 700; }
+  .cover-exam-code-pill strong { font-size: 18px; font-weight: 900; color: #fde047; }
+  .cover-board-label { font-size: 13.5px; font-weight: 800; text-transform: uppercase; color: #7dd3fc; margin-bottom: 5px; }
+  .cover-chapter-headline { font-size: 25px; font-weight: 900; color: #ffffff; line-height: 1.28; margin-bottom: 16px; }
+  .cover-metrics-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  @media (max-width: 680px) { .cover-metrics-grid { grid-template-columns: 1fr; } }
+  .cover-metric-box { background: rgba(255, 255, 255, 0.13); border: 1.5px solid rgba(255, 255, 255, 0.26); border-radius: 14px; padding: 12px 16px; }
+  .cover-metric-box .m-label { font-size: 11.5px; text-transform: uppercase; color: #bae6fd; font-weight: 800; }
+  .cover-metric-box .m-val { font-size: 21px; font-weight: 900; color: #fde047; margin-top: 2px; }
+
+  .student-cover-body { padding: 26px 36px 32px; }
+  .student-portal-tabs { display: flex; gap: 10px; margin-bottom: 18px; border-bottom: 2px solid #cbd5e1; padding-bottom: 12px; flex-wrap: wrap; }
+  .stu-portal-tab-btn { padding: 10px 18px; border-radius: 10px; font-size: 13.5px; font-weight: 800; background: #f1f5f9; color: #0c1f45; border: 1.5px solid #cbd5e1; }
+  .stu-portal-tab-btn.active { background: linear-gradient(135deg, #0c1f45 0%, #1d4ed8 100%); color: #ffffff; border-color: #1d4ed8; }
+
+  .student-guidelines-box { background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%); border: 2px solid #f59e0b; border-radius: 16px; padding: 16px 20px; margin-bottom: 18px; }
+  .student-guidelines-title { font-size: 15px; font-weight: 900; color: #92400e; text-transform: uppercase; margin-bottom: 8px; }
+  .student-guidelines-box ul { padding-left: 20px; color: #1e293b; font-size: 14.5px; font-weight: 600; }
+  .student-guidelines-box li { margin-bottom: 6px; }
+  .student-guidelines-box li strong { color: #b91c1c; font-weight: 900; }
+
+  .touch-short-alert-banner { background: linear-gradient(135deg, #fef2f2 0%, #fff7ed 55%, #fefce8 100%); border: 2px solid #dc2626; border-left: 7px solid #dc2626; border-radius: 14px; padding: 13px 16px; margin-bottom: 18px; }
+  .touch-short-alert-title { font-size: 14px; font-weight: 900; color: #991b1b; text-transform: uppercase; margin-bottom: 4px; }
+  .touch-short-alert-text { font-size: 14px; font-weight: 700; color: #0f172a; }
+
+  .locked-badge-box {
+    background: #eff6ff; border: 2px solid #2563eb; border-radius: 12px; padding: 12px 16px; margin-bottom: 16px;
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+    font-size: 13px; font-weight: 800; color: #0c1f45;
+  }
+
+  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 600px) { .row-2 { grid-template-columns: 1fr; } }
+
+  .student-form-large label { display: block; font-size: 13.5px; font-weight: 800; color: #0c1f45; margin-bottom: 5px; }
+  .student-form-large input,
+  .student-form-large select,
+  .student-form-large textarea {
+    width: 100%; padding: 10px 12px; font-size: 14px; font-weight: 700;
+    border: 2px solid #93c5fd; border-radius: 10px; color: var(--ink-primary); background: #ffffff;
+  }
+  .btn-start-exam-hero {
+    width: 100%; padding: 15px 24px; border-radius: 14px; font-size: 17.5px; font-weight: 900; color: #ffffff;
+    background: linear-gradient(135deg, #059669 0%, #10b981 55%, #0284c7 100%);
+    box-shadow: 0 10px 26px rgba(5, 150, 105, 0.36); margin-top: 8px;
+  }
+
+  /* Single Clean Non-Overlapping Top Bar (Timer + Progress + Submit Button) */
+  .red-countdown-banner {
+    background: linear-gradient(135deg, #991b1b 0%, #dc2626 55%, #b91c1c 100%);
+    color: #ffffff; padding: 10px 18px; border-radius: 14px; border: 2.5px solid #fecaca;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    width: 100%; margin-bottom: 10px; position: sticky; top: 8px; z-index: 95;
+    box-shadow: 0 10px 28px rgba(153, 27, 27, 0.32);
+  }
+  .timer-status-cluster {
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  }
+  .mcq-status-pill {
+    background: rgba(69, 10, 10, 0.65); border: 1.5px solid #fde047; color: #ffffff;
+    padding: 5px 12px; border-radius: 10px; font-size: 12.5px; font-weight: 800;
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  }
+  .mcq-status-pill .done-tag { color: #86efac; font-weight: 900; }
+  .mcq-status-pill .rem-tag { color: #fde047; font-weight: 900; }
+  .red-timer-display {
+    background: #450a0a; border: 2px solid #fca5a5; color: #ffffff;
+    font-size: 23px; font-weight: 900; padding: 5px 14px; border-radius: 10px;
+    font-variant-numeric: tabular-nums; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .unanswered-strip {
+    width: 100%; margin-top: 6px; padding-top: 6px; border-top: 1px dashed rgba(254, 202, 202, 0.45);
+    font-size: 12px; font-weight: 700; color: #fef08a;
+  }
+
+  /* 60% / 40% Split Layout with Full-Screen Toggle Support */
+  .student-split-layout {
+    display: grid; grid-template-columns: 60% 40%; gap: 14px; width: 100%;
+    height: calc(100vh - 110px); min-height: calc(100vh - 110px);
+  }
+  .student-split-layout.pad-fullscreen {
+    grid-template-columns: 1fr !important;
+  }
+  .student-split-layout.pad-fullscreen .student-left-qp-pane {
+    display: none !important;
+  }
+  .student-split-layout.pad-fullscreen .student-right-pad-pane {
+    width: 100% !important;
+  }
+  @media (max-width: 960px) {
+    .student-split-layout { grid-template-columns: 1fr; height: auto; min-height: auto; }
+  }
+
+  .student-left-qp-pane {
+    background: #ffffff; border: 2px solid #93c5fd; border-radius: 14px;
+    box-shadow: var(--shadow-lg); overflow-y: scroll; height: 100%;
+    display: flex; flex-direction: column;
+  }
+  .student-left-qp-header {
+    background: linear-gradient(90deg, #0c1f45 0%, #1d4ed8 100%); color: #ffffff;
+    padding: 9px 14px; font-size: 13px; font-weight: 900; display: flex;
+    justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    position: sticky; top: 0; z-index: 20;
+  }
+  .student-left-qp-body { padding: 14px; flex: 1; }
+  .qp-page-wrapper { border: 2px solid #cbd5e1; border-radius: 12px; overflow: hidden; margin-bottom: 14px; background: #ffffff; }
+  .qp-page-label { background: linear-gradient(90deg, #0c1f45 0%, #1d5ee8 100%); color: #ffffff; font-size: 12px; font-weight: 800; padding: 6px 14px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .qp-page-frame { width: 100%; height: calc(100vh - 215px); min-height: 520px; border: none; display: block; background: #f8fafc; }
+
+  /* Right Answer Pad with Prominent Scrollbar */
+  .student-right-pad-pane {
+    background: #ffffff; border: 2px solid #059669; border-radius: 14px;
+    box-shadow: var(--shadow-lg); overflow-y: scroll !important; height: 100%;
+    display: flex; flex-direction: column;
+    scrollbar-width: auto;
+    scrollbar-color: #059669 #e2e8f0;
+  }
+  .student-right-pad-pane::-webkit-scrollbar,
+  .student-left-qp-pane::-webkit-scrollbar {
+    width: 14px;
+  }
+  .student-right-pad-pane::-webkit-scrollbar-track,
+  .student-left-qp-pane::-webkit-scrollbar-track {
+    background: #e2e8f0; border-radius: 10px;
+  }
+  .student-right-pad-pane::-webkit-scrollbar-thumb {
+    background: #059669; border-radius: 10px; border: 3px solid #e2e8f0;
+  }
+  .student-left-qp-pane::-webkit-scrollbar-thumb {
+    background: #1d4ed8; border-radius: 10px; border: 3px solid #e2e8f0;
+  }
+  .student-right-pad-pane::-webkit-scrollbar-thumb:hover { background: #047857; }
+  .student-right-pad-header {
+    background: linear-gradient(90deg, #065f46 0%, #059669 100%); color: #ffffff;
+    padding: 9px 14px; font-size: 13px; font-weight: 900; display: flex;
+    justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;
+    position: sticky; top: 0; z-index: 25;
+  }
+  .student-right-pad-body { padding: 14px; flex: 1; }
+
+  .omr-bubble-grid { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 6px; }
+  .omr-row-card { border: 1.5px solid #cbd5e1; border-radius: 10px; padding: 8px 11px; background: #f8fafc; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .omr-q-num { font-weight: 900; font-size: 13.5px; color: #0c1f45; min-width: 44px; }
+  .omr-btn-group { display: flex; gap: 6px; }
+  .omr-opt-btn { width: 34px; height: 34px; border-radius: 8px; border: 1.5px solid #94a3b8; background: #ffffff; color: #0f172a; font-weight: 900; font-size: 13px; }
+  .omr-opt-btn.student-green-selected { background: linear-gradient(135deg, #059669 0%, #16a34a 100%) !important; border-color: #047857 !important; color: #ffffff !important; }
+
+  .short-q-card { border: 2px solid #0284c7; background: #ffffff; border-radius: 14px; padding: 14px; margin-bottom: 14px; }
+  .short-q-prompt { font-size: 14.5px; font-weight: 800; color: #0c1f45; margin-bottom: 8px; }
+  .mcq-marks { font-size: 12px; font-weight: 800; color: #0369a1; background: #e0f2fe; border: 1px solid #bae6fd; padding: 2px 8px; border-radius: 6px; }
+  .touch-pad-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; background: #eff6ff; border: 1.5px solid #93c5fd; border-radius: 10px 10px 0 0; padding: 8px 12px; }
+  .pad-tool-group { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .btn-pad-tool { padding: 6px 13px; border-radius: 8px; font-size: 12.5px; font-weight: 800; background: #ffffff; color: #0c1f45; border: 2px solid #93c5fd; }
+  .btn-pad-tool.tool-active-green { background: linear-gradient(135deg, #059669 0%, #16a34a 100%) !important; color: #ffffff !important; border-color: #047857 !important; }
+  .btn-pad-tool.tool-active-blue { background: linear-gradient(135deg, #1d4ed8 0%, #0284c7 100%) !important; color: #ffffff !important; border-color: #1e40af !important; }
+  .pad-autosave-pill { font-size: 11px; font-weight: 800; background: #d1fae5; color: #065f46; border: 1px solid #6ee7b7; padding: 2px 8px; border-radius: 999px; }
+  .touch-canvas-wrap { border: 2px solid #0284c7; border-top: none; border-radius: 0 0 12px 12px; background: #ffffff; overflow: hidden; }
+  .touch-drawing-canvas {
+    display: block; width: 100%; height: 220px; cursor: crosshair;
+    background-image: linear-gradient(to bottom, transparent 43px, #e2e8f0 44px);
+    background-size: 100% 44px;
+  }
+  .touch-drawing-canvas.scroll-mode-active {
+    touch-action: pan-y !important;
+    cursor: grab !important;
+  }
+  .touch-drawing-canvas.draw-mode-active {
+    touch-action: none !important;
+    cursor: crosshair !important;
+  }
+  .pad-fullscreen .touch-drawing-canvas {
+    height: 360px;
+  }
+
+  .stu-result-card { background: #ffffff; border: 2px solid #93c5fd; border-radius: 14px; padding: 16px 18px; margin-bottom: 14px; }
+  .stu-result-card-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; border-bottom: 1.5px solid #e2e8f0; padding-bottom: 10px; margin-bottom: 10px; }
+  .badge { display: inline-flex; align-items: center; padding: 4px 11px; border-radius: 999px; font-size: 12px; font-weight: 800; }
+  .badge-green { background: #d1fae5; color: #065f46; border: 1px solid #6ee7b7; }
+</style>
+</head>
+<body>
+
+<div class="qp-toast-banner" id="qpToastBanner">
+  <span style="font-size:22px;">✅</span>
+  <div>
+    <div id="qpToastTitle" style="font-size:15.5px;font-weight:900;">Ready!</div>
+    <div id="qpToastSub" style="font-size:12px;color:#fef08a;font-weight:700;">Student Online Assessment Portal</div>
+  </div>
+</div>
+
+<main class="paper-stage" id="paperStage"></main>
+
+<script>
+(function () {
+  /* === DEFAULT_EXAM_DATA_START === */
+  const EMBEDDED_DEFAULT_EXAM = {
+    testId: "CHM-VR8YZ",
+    batch: "AS-M27",
+    unitName: "UNIT-01",
+    chapterHeadline: "UNIT-01 — Full Unit Assessment",
+    timeLimitMinutes: 20,
+    totalMarks: 20,
+    questionType: "MIXED",
+    directQpMode: "pdf",
+    qpPdfDataUrl: "",
+    teacherWhatsappNumber: "",
+    questions: [
+      { number: 1, marks: 2, subQuestions: [{ letter: "a", answer: "A", marks: 1 }, { letter: "b", answer: "B", marks: 1 }] },
+      { number: 2, answer: "C", marks: 1, subQuestions: [] },
+      { number: 3, answer: "A", marks: 1, subQuestions: [] },
+      { number: 4, answer: "D", marks: 1, subQuestions: [] },
+      { number: 5, answer: "B", marks: 1, subQuestions: [] },
+      { number: 6, answer: "C", marks: 1, subQuestions: [] },
+      { number: 7, answer: "A", marks: 1, subQuestions: [] },
+      { number: 8, answer: "D", marks: 1, subQuestions: [] },
+      { number: 9, answer: "B", marks: 1, subQuestions: [] },
+      { number: 10, answer: "C", marks: 1, subQuestions: [] }
+    ],
+    shortQuestions: [
+      {
+        qNum: 11,
+        prompt: "Question 11",
+        marks: 9,
+        subs: [
+          { label: "a", prompt: "", marks: 4, subSubs: [] },
+          {
+            label: "b",
+            prompt: "",
+            marks: 5,
+            subSubs: [
+              { label: "1", prompt: "", marks: 2 },
+              { label: "2", prompt: "", marks: 3 }
+            ]
+          }
+        ]
+      }
+    ]
+  };
+  /* === DEFAULT_EXAM_DATA_END === */
+
+  function escapeHtml(str) {
+    return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+
+  function showQpToast(titleText, subText) {
+    const banner = document.getElementById("qpToastBanner");
+    if (!banner) return;
+    document.getElementById("qpToastTitle").textContent = titleText || "Notice";
+    document.getElementById("qpToastSub").textContent = subText || "";
+    banner.classList.add("show");
+    clearTimeout(banner._hideTmr);
+    banner._hideTmr = setTimeout(() => banner.classList.remove("show"), 4200);
+  }
+
+  function formatSecondsMMSS(totalSec) {
+    const s = Math.max(0, totalSec);
+    return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+  }
+
+  function lzwCompressToBase64Url(uncompressed) {
+    if (!uncompressed) return "";
+    const dict = new Map();
+    const data = Array.from(uncompressed);
+    const out = [];
+    let phrase = data[0], code = 256;
+    for (let i = 1; i < data.length; i++) {
+      const currChar = data[i], combined = phrase + currChar;
+      if (dict.has(combined)) phrase = combined;
+      else {
+        out.push(phrase.length > 1 ? dict.get(phrase) : phrase.codePointAt(0));
+        if (code < 65535) dict.set(combined, code++);
+        phrase = currChar;
+      }
+    }
+    out.push(phrase.length > 1 ? dict.get(phrase) : phrase.codePointAt(0));
+    const u16 = new Uint16Array(out), u8 = new Uint8Array(u16.buffer);
+    let bin = "";
+    for (let i = 0; i < u8.length; i++) bin += String.fromCharCode(u8[i]);
+    return "Z1_" + btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+
+  function lzwDecompressFromBase64Url(compressedStr) {
+    let b64 = compressedStr.slice(3).replace(/-/g, "+").replace(/_/g, "/");
+    while (b64.length % 4 !== 0) b64 += "=";
+    const bin = atob(b64), u8 = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    const u16 = new Uint16Array(u8.buffer);
+    if (u16.length === 0) return "";
+    const dict = new Map();
+    let currChar = String.fromCodePoint(u16[0]), oldPhrase = currChar, out = [currChar], code = 256;
+    for (let i = 1; i < u16.length; i++) {
+      const currCode = u16[i];
+      let phrase = currCode < 256 ? String.fromCodePoint(currCode) : (dict.has(currCode) ? dict.get(currCode) : oldPhrase + currChar);
+      out.push(phrase);
+      currChar = Array.from(phrase)[0];
+      if (code < 65535) dict.set(code++, oldPhrase + currChar);
+      oldPhrase = phrase;
+    }
+    return out.join("");
+  }
+
+  function encodePayloadUnicodeSafe(obj) {
+    const json = JSON.stringify(obj);
+    try {
+      const c = lzwCompressToBase64Url(json);
+      if (c && c.length < json.length * 1.35) return c;
+    } catch (_) {}
+    const utf8Bytes = new TextEncoder().encode(json);
+    let binary = "";
+    for (let i = 0; i < utf8Bytes.length; i++) binary += String.fromCharCode(utf8Bytes[i]);
+    return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+
+  function decodePayloadUnicodeSafe(b64Url) {
+    let clean = decodeURIComponent(String(b64Url || "").trim());
+    const hashIdx = clean.indexOf("#s=");
+    if (hashIdx !== -1) clean = clean.slice(hashIdx + 3);
+    if (clean.startsWith("{")) return expandMinifiedExamPayload(JSON.parse(clean));
+    if (clean.startsWith("Z1_")) return expandMinifiedExamPayload(JSON.parse(lzwDecompressFromBase64Url(clean)));
+    let b64 = clean.replace(/-/g, "+").replace(/_/g, "/");
+    while (b64.length % 4 !== 0) b64 += "=";
+    const binary = atob(b64), bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    return expandMinifiedExamPayload(JSON.parse(new TextDecoder().decode(bytes)));
+  }
+
+  function expandMinifiedExamPayload(obj) {
+    if (!obj || obj.v !== 2) return obj;
+    return {
+      testId: obj.id,
+      batch: obj.b || "AS-M27",
+      unitName: obj.u || "Edexcel Chemistry",
+      chapterHeadline: obj.h || "Online Assessment",
+      timeLimitMinutes: obj.tm || 20,
+      totalMarks: obj.tot || 20,
+      questionType: obj.qt || "MIXED",
+      shortQuestions: Array.isArray(obj.wq) ? obj.wq : [],
+      directQpMode: obj.dm || "pdf",
+      qpPdfDataUrl: obj.pdf || "",
+      qpWordHtml: obj.wh || "",
+      teacherWhatsappNumber: obj.wa || "",
+      questions: (Array.isArray(obj.q) ? obj.q : []).map((q) => ({
+        number: q.n,
+        stem: q.s || "",
+        options: q.o || { A: "A", B: "B", C: "C", D: "D" },
+        answer: q.a || "A",
+        marks: q.m || 1,
+        subQuestions: Array.isArray(q.sq)
+          ? q.sq.map((sq) => ({
+              letter: sq.l,
+              stem: sq.s || "",
+              options: sq.o || { A: "A", B: "B", C: "C", D: "D" },
+              answer: sq.a || "A",
+              marks: sq.m || 1
+            }))
+          : []
+      }))
+    };
+  }
+
+  let currentPaperData = JSON.parse(JSON.stringify(EMBEDDED_DEFAULT_EXAM));
+  let isLoadedFromLink = false;
+  let studentPortalActiveTab = "exam";
+  let studentLookupAuth = { loggedIn: false, studentId: "", passcode: "" };
+
+  const STORAGE_KEY_LOCAL_STU_RESULTS = "CHEMISTRY_STUDENT_LOCAL_HISTORY_V1";
+  let localHistory = [];
+  try { localHistory = JSON.parse(localStorage.getItem(STORAGE_KEY_LOCAL_STU_RESULTS) || "[]"); } catch (_) {}
+
+  let studentSession = {
+    started: false,
+    submitted: false,
+    lockedByTime: false,
+    name: "",
+    studentId: "",
+    batch: currentPaperData.batch || "AS-M27",
+    personalPassword: "",
+    answers: {},
+    subAnswers: {},
+    shortDrawings: {},
+    padTools: {},
+    padFullscreen: false,
+    uploadedPdfUrl: "",
+    uploadedPdfName: "",
+    remainingSeconds: (currentPaperData.timeLimitMinutes || 20) * 60,
+    totalSeconds: (currentPaperData.timeLimitMinutes || 20) * 60,
+    timerInterval: null,
+    lastResultCode: ""
+  };
+
+  const paperStage = document.getElementById("paperStage");
+
+  function countEffectiveMcqSlots(paper) {
+    if (!paper || !Array.isArray(paper.questions)) return 0;
+    let count = 0;
+    paper.questions.forEach((q) => {
+      if (Array.isArray(q.subQuestions) && q.subQuestions.length > 0) count += q.subQuestions.length;
+      else count += 1;
+    });
+    return count;
+  }
+
+  function countAnsweredStudentMcqs() {
+    let ansCount = 0;
+    Object.values(studentSession.answers || {}).forEach((v) => { if (v) ansCount++; });
+    Object.values(studentSession.subAnswers || {}).forEach((v) => { if (v) ansCount++; });
+    return ansCount;
+  }
+
+  function getUnansweredMcqLabels(paper) {
+    if (!paper || !Array.isArray(paper.questions)) return [];
+    const missing = [];
+    paper.questions.forEach((q) => {
+      const subs = Array.isArray(q.subQuestions) ? q.subQuestions : [];
+      if (subs.length > 0) {
+        subs.forEach((sq) => {
+          const subKey = `${q.number}::${sq.letter}`;
+          if (!studentSession.subAnswers[subKey]) missing.push(`Q${q.number}(${sq.letter})`);
+        });
+      } else {
+        if (!studentSession.answers[q.number]) missing.push(`Q${q.number}`);
+      }
+    });
+    return missing;
+  }
+
+  function calcSingleWrittenNodeMarks(qNode) {
+    if (!qNode) return 0;
+    if (Array.isArray(qNode.subs) && qNode.subs.length > 0) {
+      return qNode.subs.reduce((acc, sub) => {
+        if (Array.isArray(sub.subSubs) && sub.subSubs.length > 0) {
+          return acc + sub.subSubs.reduce((s2, ss) => s2 + (Number(ss.marks) || 0), 0);
+        }
+        return acc + (Number(sub.marks) || 0);
+      }, 0);
+    }
+    return Number(qNode.marks) || 0;
+  }
+
+  function computeMcqOnlyTotalMarks(paper) {
+    if (!paper || !Array.isArray(paper.questions)) return 0;
+    let total = 0;
+    paper.questions.forEach((q) => {
+      if (Array.isArray(q.subQuestions) && q.subQuestions.length > 0) {
+        q.subQuestions.forEach((sq) => { total += Number(sq.marks) || 1; });
+      } else {
+        total += Number(q.marks) || 1;
+      }
+    });
+    return total;
+  }
+
+  function computeWrittenMaxMarks(paper) {
+    if (!paper || paper.questionType !== "MIXED" || !Array.isArray(paper.shortQuestions)) return 0;
+    return paper.shortQuestions.reduce((sum, sq) => sum + calcSingleWrittenNodeMarks(sq), 0);
+  }
+
+  function computeTotalPaperMarks(paper) {
+    return computeMcqOnlyTotalMarks(paper) + computeWrittenMaxMarks(paper);
+  }
+
+  function flattenGradableWrittenItems(schema) {
+    const rows = [];
+    (schema || []).forEach((qItem) => {
+      const qNum = qItem.qNum ?? qItem.number ?? 11;
+      const subs = Array.isArray(qItem.subs) ? qItem.subs : [];
+      if (subs.length === 0) {
+        rows.push({
+          key: `Q${qNum}`,
+          displayLabel: `Question ${qNum}${qItem.prompt && qItem.prompt !== `Question ${qNum}` ? " — " + qItem.prompt : ""}`,
+          maxMarks: Number(qItem.marks) || 0,
+          leaf: true
+        });
+      } else {
+        subs.forEach((sub) => {
+          const sLbl = sub.label || "a";
+          const subSubs = Array.isArray(sub.subSubs) ? sub.subSubs : [];
+          if (subSubs.length === 0) {
+            rows.push({
+              key: `Q${qNum}(${sLbl})`,
+              displayLabel: `Question ${qNum}(${sLbl})${sub.prompt ? " — " + sub.prompt : ""}`,
+              maxMarks: Number(sub.marks) || 0,
+              leaf: true
+            });
+          } else {
+            subSubs.forEach((ss) => {
+              const ssLbl = ss.label || "1";
+              rows.push({
+                key: `Q${qNum}(${sLbl})(${ssLbl})`,
+                displayLabel: `Question ${qNum}(${sLbl})(${ssLbl})${ss.prompt ? " — " + ss.prompt : ""}`,
+                maxMarks: Number(ss.marks) || 0,
+                leaf: true
+              });
+            });
+          }
+        });
+      }
+    });
+    return rows;
+  }
+
+  function startStudentTimer() {
+    if (studentSession.timerInterval) clearInterval(studentSession.timerInterval);
+    studentSession.timerInterval = setInterval(() => {
+      if (!studentSession.started || studentSession.submitted) { clearInterval(studentSession.timerInterval); return; }
+      studentSession.remainingSeconds -= 1;
+      const timerEl = document.getElementById("liveCountdownClock");
+      if (timerEl) timerEl.textContent = formatSecondsMMSS(studentSession.remainingSeconds);
+      if (studentSession.remainingSeconds <= 0) {
+        clearInterval(studentSession.timerInterval);
+        studentSession.remainingSeconds = 0;
+        studentSession.lockedByTime = true;
+        finalizeStudentSubmission(true);
+      }
+    }, 1000);
+  }
+
+  function buildOmrAnswerGrid(paper) {
+    if (!paper || !Array.isArray(paper.questions)) return "";
+    const cards = [];
+    paper.questions.forEach((q) => {
+      const subs = Array.isArray(q.subQuestions) ? q.subQuestions : [];
+      if (subs.length > 0) {
+        subs.forEach((sq) => {
+          const subKey = `${q.number}::${sq.letter}`;
+          const chosen = studentSession.subAnswers[subKey];
+          const btns = ["A", "B", "C", "D"]
+            .map((opt) => `<button type="button" class="${chosen === opt ? "omr-opt-btn student-green-selected" : "omr-opt-btn"}" data-subq="${q.number}" data-subletter="${sq.letter}" data-subopt="${opt}">${opt}</button>`)
+            .join("");
+          cards.push(`<div class="omr-row-card" style="background:#f0f9ff;border-color:#7dd3fc;"><span class="omr-q-num" style="color:#0369a1;min-width:52px;">${q.number}(${escapeHtml(sq.letter)})</span><div class="omr-btn-group">${btns}</div></div>`);
+        });
+      } else {
+        const chosen = studentSession.answers[q.number];
+        const btns = ["A", "B", "C", "D"]
+          .map((opt) => `<button type="button" class="${chosen === opt ? "omr-opt-btn student-green-selected" : "omr-opt-btn"}" data-omrq="${q.number}" data-omropt="${opt}">${opt}</button>`)
+          .join("");
+        cards.push(`<div class="omr-row-card"><span class="omr-q-num">Q${q.number}</span><div class="omr-btn-group">${btns}</div></div>`);
+      }
+    });
+    return `<div class="omr-bubble-grid">${cards.join("")}</div>`;
+  }
+
+  function downloadStudentQuestionPaperPdf(paper) {
+    if (!paper) return;
+    if (paper.qpPdfDataUrl) {
+      const a = document.createElement("a");
+      a.href = paper.qpPdfDataUrl;
+      a.download = `CHEMISTRY_QP_${paper.testId}.pdf`;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      return;
+    }
+    if (studentSession.uploadedPdfUrl) {
+      const a = document.createElement("a");
+      a.href = studentSession.uploadedPdfUrl;
+      a.download = studentSession.uploadedPdfName || `CHEMISTRY_QP_${paper.testId}.pdf`;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      return;
+    }
+    showQpToast("No PDF Attached Yet", "First click 'Add PDF File' to load the Question Paper PDF sent by your teacher.");
+  }
+
+  function renderStudentExamView() {
+    const p = currentPaperData;
+    const effMcqs = countEffectiveMcqSlots(p);
+    const writtenMarks = computeWrittenMaxMarks(p);
+    const totMarks = computeTotalPaperMarks(p) || p.totalMarks || 20;
+    const examTypeLabel = p.questionType === "MIXED" && (writtenMarks > 0 || (p.shortQuestions && p.shortQuestions.length > 0)) ? "MCQ + Written" : "MCQ Only";
+
+    const renderTabs = () => `
+      <div class="student-portal-tabs">
+        <button type="button" class="stu-portal-tab-btn ${studentPortalActiveTab === "exam" ? "active" : ""}" id="tabStuTakeExam">📝 Take Online Exam</button>
+        <button type="button" class="stu-portal-tab-btn ${studentPortalActiveTab === "results" ? "active" : ""}" id="tabStuMyResults">🎓 My Results &amp; Past Scores</button>
+        <button type="button" class="btn-vivid-blue" id="stuCoverDownloadQpBtn" style="margin-left:auto;padding:9px 15px;">⬇ Download Question Paper PDF</button>
+      </div>
+    `;
+
+    const bindTabs = () => {
+      document.getElementById("tabStuTakeExam").addEventListener("click", () => { studentPortalActiveTab = "exam"; renderStudentExamView(); });
+      document.getElementById("tabStuMyResults").addEventListener("click", () => { studentPortalActiveTab = "results"; renderStudentExamView(); });
+      document.getElementById("stuCoverDownloadQpBtn").addEventListener("click", () => downloadStudentQuestionPaperPdf(p));
+    };
+
+    if (!studentSession.started && studentPortalActiveTab === "results") {
+      const targetId = String(studentLookupAuth.studentId || "").trim().toLowerCase();
+      const myRecords = localHistory.filter((r) => !targetId || String(r.studentId || r.sid || "").trim().toLowerCase() === targetId);
+      paperStage.innerHTML = `
+        <div class="student-cover-card">
+          <div class="student-cover-hero">
+            <div class="cover-top-row">
+              <div><div class="cover-brand-name">CHEMISTRY</div><div class="cover-teacher-tag">TEACHER: MD.M.A.MOMIN</div></div>
+              <div class="cover-exam-code-pill"><span>Student Portal</span><strong>RESULTS</strong></div>
+            </div>
+            <div class="cover-chapter-headline">${escapeHtml(p.chapterHeadline)}</div>
+          </div>
+          <div class="student-cover-body">
+            ${renderTabs()}
+            ${myRecords.length === 0 ? `<div style="padding:20px;background:#f8fafc;border:1.5px dashed #94a3b8;border-radius:12px;text-align:center;font-weight:700;color:#475569;">No local exam records yet.</div>` : myRecords.map((r) => `<div class="stu-result-card"><div class="stu-result-card-head"><strong>${escapeHtml(r.chapterHeadline || r.h)} (${escapeHtml(r.testId || r.tid)})</strong><span class="badge badge-green">MCQ Score: ${r.mcqMarks ?? r.sc} / ${r.totalMarks ?? r.tm}</span></div></div>`).join("")}
+          </div>
+        </div>
+      `;
+      bindTabs();
+      return;
+    }
+
+    if (!studentSession.started) {
+      paperStage.innerHTML = `
+        <div class="student-cover-card">
+          <div class="student-cover-hero">
+            <div class="cover-top-row">
+              <div><div class="cover-brand-name">CHEMISTRY</div><div class="cover-teacher-tag">TEACHER: MD.M.A.MOMIN</div></div>
+              <div class="cover-exam-code-pill"><span>Exam Code • ${escapeHtml(examTypeLabel)}</span><strong>${escapeHtml(p.testId)}</strong></div>
+            </div>
+            <div class="cover-board-label">Pearson Edexcel Online Assessment</div>
+            <div class="cover-chapter-headline">${escapeHtml(p.chapterHeadline)}</div>
+            <div class="cover-metrics-grid">
+              <div class="cover-metric-box"><div class="m-label">MCQ Items</div><div class="m-val">${effMcqs} Questions</div></div>
+              <div class="cover-metric-box"><div class="m-label">Exam Time</div><div class="m-val">${p.timeLimitMinutes} Mins</div></div>
+              <div class="cover-metric-box"><div class="m-label">Total Marks</div><div class="m-val">${totMarks} Marks${writtenMarks > 0 ? ` (${writtenMarks}W)` : ""}</div></div>
+            </div>
+          </div>
+
+          <div class="student-cover-body">
+            ${renderTabs()}
+
+            ${isLoadedFromLink ? `<div class="locked-badge-box"><span>🔒 Exam Locked: <strong>${escapeHtml(p.testId)}</strong> (${escapeHtml(p.batch)}) — You can only view and take this assigned exam.</span><span class="badge badge-green">Unique Link Verified</span></div>` : ""}
+
+            <div class="student-guidelines-box">
+              <div class="student-guidelines-title">📌 Important Exam Rules &amp; Instructions</div>
+              <ul>
+                <li>Enter your <strong>Full Name</strong>, <strong>Student ID</strong>, and <strong>Batch</strong> accurately before clicking <strong>Start Online Exam</strong>.</li>
+                <li>The <strong>Red Countdown Timer</strong> starts immediately when you click Start and <strong>auto-submits</strong> when time reaches <strong>00:00</strong>.</li>
+                <li>Selected MCQ options turn <strong>BRIGHT GREEN</strong>. You can change your answer anytime before submitting.</li>
+                <li><strong>Question Paper PDF:</strong> Download the PDF sent by your teacher and click <strong>&ldquo;📎 Add PDF File&rdquo;</strong> on the left side. Your timer will refresh from the full time limit!</li>
+              </ul>
+            </div>
+
+            <div class="touch-short-alert-banner">
+              <div class="touch-short-alert-title">✍️ Touch Screen / Stylus Written Answer Pad Notice</div>
+              <div class="touch-short-alert-text">For written questions, write neatly using <strong>✏️ Pen</strong>, switch to <strong>✋ Scroll</strong> to move up/down without making marks, and use <strong>⛶ Full Screen Pad</strong> anytime you need more space.</div>
+            </div>
+
+            <div class="student-form-large">
+              <div class="row-2" style="margin-bottom:14px;">
+                <div><label for="stuNameInput">Candidate Full Name *</label><input type="text" id="stuNameInput" placeholder="e.g. Nusrat Jahan" value="${escapeHtml(studentSession.name)}" /></div>
+                <div><label for="stuIdInput">Student ID *</label><input type="text" id="stuIdInput" placeholder="e.g. STU-104" value="${escapeHtml(studentSession.studentId)}" /></div>
+              </div>
+              <div class="row-2" style="margin-bottom:14px;">
+                <div>
+                  <label for="stuBatchSelect">Batch *</label>
+                  <select id="stuBatchSelect">
+                    <option value="AS-M27" ${studentSession.batch === "AS-M27" ? "selected" : ""}>AS Batch (AS-M27)</option>
+                    <option value="A2-M27" ${studentSession.batch === "A2-M27" ? "selected" : ""}>A2 Batch (A2-M27)</option>
+                    <option value="Batch 27" ${studentSession.batch === "Batch 27" ? "selected" : ""}>IGCSE Batch 27</option>
+                    <option value="Batch 28" ${studentSession.batch === "Batch 28" ? "selected" : ""}>IGCSE Batch 28</option>
+                    <option value="Batch 29" ${studentSession.batch === "Batch 29" ? "selected" : ""}>IGCSE Batch 29</option>
+                  </select>
+                </div>
+                <div><label for="stuPersonalPassInput">Create / Enter Your Result Password *</label><input type="password" id="stuPersonalPassInput" placeholder="Set a private password" value="${escapeHtml(studentSession.personalPassword || "")}" /></div>
+              </div>
+              <button type="button" class="btn-start-exam-hero" id="startStudentExamBtn">🚀 Start Online Exam (${p.timeLimitMinutes} Mins)</button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      bindTabs();
+      document.getElementById("startStudentExamBtn").addEventListener("click", () => {
+        const nm = (document.getElementById("stuNameInput").value || "").trim();
+        const sid = (document.getElementById("stuIdInput").value || "").trim();
+        const bch = document.getElementById("stuBatchSelect").value;
+        const pPass = (document.getElementById("stuPersonalPassInput").value || "").trim();
+        if (!nm || !sid || !pPass) { showQpToast("Missing Details", "Please enter Full Name, Student ID, and Result Password."); return; }
+        studentSession.name = nm; studentSession.studentId = sid; studentSession.batch = bch; studentSession.personalPassword = pPass;
+        studentLookupAuth = { loggedIn: true, studentId: sid, passcode: pPass };
+        studentSession.started = true; studentSession.submitted = false; studentSession.lockedByTime = false;
+        studentSession.totalSeconds = Math.max(1, Number(p.timeLimitMinutes) || 20) * 60;
+        studentSession.remainingSeconds = studentSession.totalSeconds;
+        startStudentTimer();
+        renderStudentExamView();
+      });
+      return;
+    }
+
+    /* Post-exam Greeting + Clean Exact Result Code Only Copy/Send */
+    if (studentSession.submitted) {
+      const answeredCnt = countAnsweredStudentMcqs();
+      paperStage.innerHTML = `
+        <div class="student-cover-card">
+          <div class="student-cover-hero" style="background:linear-gradient(135deg,#064e3b 0%,#059669 55%,#0284c7 100%);">
+            <div class="cover-top-row">
+              <div><div class="cover-brand-name">CHEMISTRY</div><div class="cover-teacher-tag">TEACHER: MD.M.A.MOMIN</div></div>
+              <div class="cover-exam-code-pill"><span>Status</span><strong>${studentSession.lockedByTime ? "TIME UP" : "COMPLETED"}</strong></div>
+            </div>
+            <div class="cover-chapter-headline">🎉 Thank you for participating, ${escapeHtml(studentSession.name)}!</div>
+            <p style="font-size:15.5px;color:#ecfdf5;font-weight:700;margin-top:6px;">Great job completing your exam! Keep practicing, stay confident, and believe in yourself — your hard work will definitely pay off. Wishing you the very best for your result! 🌟</p>
+          </div>
+          <div class="student-cover-body">
+            <div class="student-guidelines-box" style="background:linear-gradient(135deg,#ecfdf5 0%,#eff6ff 100%);border-color:#059669;">
+              <div class="student-guidelines-title" style="color:#065f46;">📋 Important Instruction: Send Your Result Code to Teacher</div>
+              <ul>
+                <li>MCQ Answered: <strong>${answeredCnt} / ${effMcqs}</strong></li>
+                <li>Click <strong>&ldquo;📋 Copy Result Code&rdquo;</strong> below.</li>
+                <li>Then <strong>paste and send ONLY that copied code</strong> to your teacher (<strong>MD.M.A.MOMIN</strong>) on <strong>WhatsApp</strong> or <strong>Messenger</strong>.</li>
+              </ul>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              <input type="text" id="stuFinalResultCodeBox" readonly value="${escapeHtml(studentSession.lastResultCode)}" style="flex:1;min-width:220px;background:#f8fafc;padding:11px;border:2px solid #93c5fd;border-radius:10px;font-family:monospace;font-size:12.5px;font-weight:700;" />
+              <button type="button" class="btn-vivid-emerald" id="stuCopyFinalCodeBtn" style="padding:11px 18px;font-size:13.5px;">📋 Copy Result Code</button>
+              <a class="btn-share-wa" href="https://wa.me/${encodeURIComponent(p.teacherWhatsappNumber || "")}?text=${encodeURIComponent(studentSession.lastResultCode)}" target="_blank" rel="noopener" style="padding:11px 16px;font-size:13.5px;">📲 Send on WhatsApp</a>
+            </div>
+          </div>
+        </div>
+      `;
+      document.getElementById("stuCopyFinalCodeBtn").addEventListener("click", () => {
+        const inp = document.getElementById("stuFinalResultCodeBox");
+        if (inp) { inp.select(); try { document.execCommand("copy"); } catch (_) {} }
+        if (navigator.clipboard) navigator.clipboard.writeText(studentSession.lastResultCode).catch(() => {});
+        showQpToast("Result Code Copied!", "Paste and send this exact code to your teacher on WhatsApp or Messenger.");
+      });
+      return;
+    }
+
+    const activeStuPdfUrl = p.qpPdfDataUrl || studentSession.uploadedPdfUrl || "";
+    const leftQpHtml = activeStuPdfUrl
+      ? `<div class="qp-page-wrapper"><div class="qp-page-label"><span>📄 Question Paper PDF</span><div style="display:flex;gap:6px;"><button type="button" class="btn-vivid-amber" id="stuChangePdfBtn" style="padding:3px 9px;font-size:11px;">🔄 Change PDF</button><button type="button" class="btn-vivid-light" id="stuDownloadQpPdfBtn" style="padding:3px 9px;font-size:11px;">⬇ Download QP PDF</button></div></div><iframe class="qp-page-frame" src="${activeStuPdfUrl}#toolbar=1&navpanes=0"></iframe></div>`
+      : `<div style="background:#f8fafc;border:2.5px dashed #2563eb;border-radius:14px;padding:38px 24px;text-align:center;margin:14px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:420px;"><div style="font-size:44px;margin-bottom:10px;">📄</div><div style="font-size:18px;font-weight:900;color:#0c1f45;margin-bottom:8px;">Question Paper PDF Not Loaded Yet</div><div style="font-size:13.5px;color:#334155;font-weight:600;max-width:440px;margin-bottom:20px;">Download the Question Paper PDF sent by your teacher, then click below to load it here.</div><button type="button" class="btn-vivid-primary" id="stuBlankAddPdfBtn" style="width:auto;padding:13px 26px;font-size:15px;border-radius:12px;">📎 Add PDF File (Load Question Paper)</button></div>`;
+
+    const writtenPadsHtml = p.questionType === "MIXED" && Array.isArray(p.shortQuestions) && p.shortQuestions.length > 0
+      ? (() => {
+          const leafItems = flattenGradableWrittenItems(p.shortQuestions).filter((item) => item.leaf);
+          return `<div style="margin-top:18px;border-top:2px solid #0284c7;padding-top:14px;"><div style="font-size:14.5px;font-weight:900;color:#0c1f45;margin-bottom:10px;">✍️ Written Answer Pads (Use &ldquo;✋ Scroll&rdquo; to move without drawing)</div>${leafItems.map((leaf) => {
+            const tool = studentSession.padTools[leaf.key] || "pen";
+            const isScrollMode = tool === "scroll";
+            return `<div class="short-q-card"><div class="short-q-prompt">${escapeHtml(leaf.displayLabel)} <span class="mcq-marks">[${leaf.maxMarks} marks]</span></div><div class="touch-pad-toolbar"><div class="pad-tool-group"><button type="button" class="btn-pad-tool ${tool === "pen" ? "tool-active-green" : ""}" data-pad-tool="pen" data-pad-key="${escapeHtml(leaf.key)}">✏️ Pen</button><button type="button" class="btn-pad-tool ${tool === "eraser" ? "tool-active-green" : ""}" data-pad-tool="eraser" data-pad-key="${escapeHtml(leaf.key)}">🧽 Eraser</button><button type="button" class="btn-pad-tool ${isScrollMode ? "tool-active-blue" : ""}" data-pad-tool="scroll" data-pad-key="${escapeHtml(leaf.key)}">✋ Scroll</button><button type="button" class="btn-vivid-rose" style="padding:6px 10px;font-size:11.5px;" data-pad-clear="${escapeHtml(leaf.key)}">🗑️ Clear</button></div><span class="pad-autosave-pill">${isScrollMode ? "Scroll Mode (No Marks)" : "Auto-Saved"}</span></div><div class="touch-canvas-wrap"><canvas class="touch-drawing-canvas ${isScrollMode ? "scroll-mode-active" : "draw-mode-active"}" data-canvas-key="${escapeHtml(leaf.key)}"></canvas></div></div>`;
+          }).join("")}</div>`;
+        })()
+      : "";
+
+    const answeredCount = countAnsweredStudentMcqs();
+    const missingLabels = getUnansweredMcqLabels(p);
+    const remainingCount = missingLabels.length;
+    const missingStripHtml = remainingCount > 0
+      ? `<div class="unanswered-strip">⚠️ <strong>${remainingCount} MCQ Remaining:</strong> ${missingLabels.join(", ")}</div>`
+      : `<div class="unanswered-strip" style="color:#86efac;">✅ All ${effMcqs} MCQs answered!</div>`;
+
+    paperStage.innerHTML = `
+      <div class="red-countdown-banner">
+        <div style="flex:1;min-width:220px;">
+          <div style="font-size:12px;color:#fecaca;font-weight:800;">Candidate: ${escapeHtml(studentSession.name)} (${escapeHtml(studentSession.studentId)}) • Batch: ${escapeHtml(studentSession.batch)}</div>
+          <div style="font-size:16px;font-weight:900;">${escapeHtml(p.chapterHeadline)} (${escapeHtml(p.testId)})</div>
+        </div>
+        <div class="timer-status-cluster">
+          <div class="mcq-status-pill">
+            <span class="done-tag">✅ ${answeredCount}/${effMcqs} Answered</span>
+            <span>|</span>
+            <span class="rem-tag">${remainingCount > 0 ? `⏳ ${remainingCount} Left` : "🎉 Complete"}</span>
+          </div>
+          <div class="red-timer-display" title="Time Remaining">⏱ <span id="liveCountdownClock">${formatSecondsMMSS(studentSession.remainingSeconds)}</span></div>
+          <button type="button" class="btn-new-exam" id="studentSubmitExamBtn">📤 Submit Exam &amp; Get Result Code</button>
+        </div>
+        ${missingStripHtml}
+      </div>
+      <div class="student-split-layout ${studentSession.padFullscreen ? "pad-fullscreen" : ""}" id="studentSplitLayout">
+        <div class="student-left-qp-pane">
+          <div class="student-left-qp-header"><span>📖 Question Paper (60%)</span><div style="display:flex;align-items:center;gap:8px;"><input type="file" id="stuUploadPdfInput" accept=".pdf,application/pdf" style="display:none;" /><button type="button" class="btn-vivid-amber" id="stuHeaderAddPdfBtn" style="padding:4px 10px;font-size:11.5px;">📎 Add PDF File</button><button type="button" class="btn-vivid-light" id="stuSplitDownloadQpBtn" style="padding:3px 9px;font-size:11px;">⬇ Download QP</button><span>${totMarks} Marks</span></div></div>
+          <div class="student-left-qp-body">${leftQpHtml}</div>
+        </div>
+        <div class="student-right-pad-pane" id="studentRightPadPane">
+          <div class="student-right-pad-header">
+            <span>🟢 Answer Sheet &amp; Written Pads (${studentSession.padFullscreen ? "Full Screen" : "40%"})</span>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <button type="button" class="btn-vivid-amber" id="togglePadFullscreenBtn" style="padding:4px 10px;font-size:11.5px;">${studentSession.padFullscreen ? "📖 Show Question Paper" : "⛶ Full Screen Pad"}</button>
+              <span style="font-size:11.5px;">${answeredCount}/${effMcqs}</span>
+            </div>
+          </div>
+          <div class="student-right-pad-body">${buildOmrAnswerGrid(p)}${writtenPadsHtml}</div>
+        </div>
+      </div>
+    `;
+
+    const stuUploadPdfInput = document.getElementById("stuUploadPdfInput");
+    const triggerUpload = () => stuUploadPdfInput && stuUploadPdfInput.click();
+    ["stuHeaderAddPdfBtn", "stuBlankAddPdfBtn", "stuChangePdfBtn"].forEach((id) => { const el = document.getElementById(id); if (el) el.addEventListener("click", triggerUpload); });
+    ["stuDownloadQpPdfBtn", "stuSplitDownloadQpBtn"].forEach((id) => { const el = document.getElementById(id); if (el) el.addEventListener("click", () => downloadStudentQuestionPaperPdf(p)); });
+    const toggleFsBtn = document.getElementById("togglePadFullscreenBtn");
+    if (toggleFsBtn) {
+      toggleFsBtn.addEventListener("click", () => {
+        studentSession.padFullscreen = !studentSession.padFullscreen;
+        renderStudentExamView();
+      });
+    }
+    if (stuUploadPdfInput) {
+      stuUploadPdfInput.addEventListener("change", (ev) => {
+        const file = ev.target.files && ev.target.files[0];
+        if (!file) return;
+        studentSession.uploadedPdfUrl = URL.createObjectURL(file);
+        studentSession.uploadedPdfName = file.name;
+        const fullSecs = Math.max(1, Number(p.timeLimitMinutes) || 20) * 60;
+        studentSession.totalSeconds = fullSecs; studentSession.remainingSeconds = fullSecs;
+        renderStudentExamView(); initStudentTouchCanvases(); startStudentTimer();
+        showQpToast("PDF Loaded & Timer Refreshed!", `Loaded "${file.name}".`);
+      });
+    }
+    paperStage.querySelectorAll("[data-omrq]").forEach((btn) => btn.addEventListener("click", () => { studentSession.answers[Number(btn.getAttribute("data-omrq"))] = btn.getAttribute("data-omropt"); renderStudentExamView(); initStudentTouchCanvases(); }));
+    paperStage.querySelectorAll("[data-subq]").forEach((btn) => btn.addEventListener("click", () => { studentSession.subAnswers[`${btn.getAttribute("data-subq")}::${btn.getAttribute("data-subletter")}`] = btn.getAttribute("data-subopt"); renderStudentExamView(); initStudentTouchCanvases(); }));
+    document.getElementById("studentSubmitExamBtn").addEventListener("click", () => finalizeStudentSubmission(false));
+    initStudentTouchCanvases();
+  }
+
+  function initStudentTouchCanvases() {
+    paperStage.querySelectorAll("canvas.touch-drawing-canvas").forEach((canvas) => {
+      const key = canvas.getAttribute("data-canvas-key");
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = Math.max(280, Math.floor(rect.width || 420));
+      canvas.height = Math.max(180, Math.floor(rect.height || 220));
+      const ctx = canvas.getContext("2d");
+      ctx.lineCap = "round"; ctx.lineJoin = "round";
+      if (studentSession.shortDrawings[key]) {
+        const img = new Image();
+        img.onload = () => ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        img.src = studentSession.shortDrawings[key];
+      }
+      let drawing = false, lastX = 0, lastY = 0;
+      const getPos = (ev) => { const r = canvas.getBoundingClientRect(); return { x: ((ev.clientX - r.left) / Math.max(1, r.width)) * canvas.width, y: ((ev.clientY - r.top) / Math.max(1, r.height)) * canvas.height }; };
+      canvas.onpointerdown = (ev) => {
+        const modeTool = studentSession.padTools[key] || "pen";
+        if (modeTool === "scroll") {
+          drawing = false;
+          return; /* Allow native smooth scrolling without leaving marks */
+        }
+        ev.preventDefault();
+        canvas.setPointerCapture(ev.pointerId);
+        drawing = true;
+        const pos = getPos(ev);
+        lastX = pos.x; lastY = pos.y;
+      };
+      canvas.onpointermove = (ev) => {
+        if (!drawing) return;
+        const modeTool = studentSession.padTools[key] || "pen";
+        if (modeTool === "scroll") { drawing = false; return; }
+        ev.preventDefault();
+        const pos = getPos(ev);
+        ctx.save();
+        if (modeTool === "eraser") { ctx.globalCompositeOperation = "destination-out"; ctx.lineWidth = 22; }
+        else { ctx.globalCompositeOperation = "source-over"; ctx.strokeStyle = "#0c1f45"; ctx.lineWidth = 2.6; }
+        ctx.beginPath(); ctx.moveTo(lastX, lastY); ctx.lineTo(pos.x, pos.y); ctx.stroke(); ctx.restore();
+        lastX = pos.x; lastY = pos.y;
+      };
+      canvas.onpointerup = canvas.onpointercancel = () => {
+        if (!drawing) return;
+        drawing = false;
+        try { studentSession.shortDrawings[key] = canvas.toDataURL("image/png"); } catch (_) {}
+      };
+    });
+    paperStage.querySelectorAll("[data-pad-tool]").forEach((btn) => btn.addEventListener("click", () => {
+      studentSession.padTools[btn.getAttribute("data-pad-key")] = btn.getAttribute("data-pad-tool");
+      renderStudentExamView();
+    }));
+    paperStage.querySelectorAll("[data-pad-clear]").forEach((btn) => btn.addEventListener("click", () => {
+      const k = btn.getAttribute("data-pad-clear");
+      delete studentSession.shortDrawings[k];
+      const c = paperStage.querySelector(`canvas[data-canvas-key="${CSS.escape(k)}"]`);
+      if (c) c.getContext("2d").clearRect(0, 0, c.width, c.height);
+    }));
+  }
+
+  function finalizeStudentSubmission(autoSubmitted) {
+    if (studentSession.submitted) return;
+    studentSession.submitted = true;
+    if (studentSession.timerInterval) clearInterval(studentSession.timerInterval);
+    const p = currentPaperData;
+    let mcqScore = 0, totalItems = 0;
+    (p.questions || []).forEach((q) => {
+      const subs = Array.isArray(q.subQuestions) ? q.subQuestions : [];
+      if (subs.length > 0) subs.forEach((sq) => { totalItems++; if (studentSession.subAnswers[`${q.number}::${sq.letter}`] === (sq.answer || "A")) mcqScore += Number(sq.marks) || 1; });
+      else { totalItems++; if (studentSession.answers[q.number] === (q.answer || "A")) mcqScore += Number(q.marks) || 1; }
+    });
+    const compact = { v: 1, id: "REC-" + Date.now(), t: new Date().toLocaleString(), tid: p.testId, u: p.unitName, h: p.chapterHeadline, sn: studentSession.name, sid: studentSession.studentId, b: studentSession.batch, sc: mcqScore, tm: computeTotalPaperMarks(p) || p.totalMarks || 20, tq: totalItems, ans: studentSession.answers, sans: studentSession.subAnswers, sd: studentSession.shortDrawings };
+    studentSession.lastResultCode = "RES1_" + encodePayloadUnicodeSafe(compact);
+    localHistory.unshift({ ...compact, studentId: compact.sid, mcqMarks: mcqScore, totalMarks: compact.tm });
+    try { localStorage.setItem(STORAGE_KEY_LOCAL_STU_RESULTS, JSON.stringify(localHistory)); } catch (_) {}
+    renderStudentExamView();
+  }
+
+  (function init() {
+    const hash = window.location.hash || "";
+    const params = new URLSearchParams(window.location.search || "");
+    const rawHashPayload = hash.startsWith("#s=") ? hash.slice(3) : "";
+    if (rawHashPayload) {
+      try {
+        const decoded = decodePayloadUnicodeSafe(rawHashPayload);
+        if (decoded && decoded.testId) {
+          currentPaperData = decoded;
+          isLoadedFromLink = true;
+        }
+      } catch (_) {}
+    } else if (params.get("exam")) {
+      showQpToast("Exam Code Detected", "Please open the full link containing #s=...");
+    }
+    studentSession.remainingSeconds = (currentPaperData.timeLimitMinutes || 20) * 60;
+    studentSession.totalSeconds = studentSession.remainingSeconds;
+    studentSession.batch = currentPaperData.batch || "AS-M27";
+    renderStudentExamView();
+  })();
+})();
+</script>
+</body>
+</html>
